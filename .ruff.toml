@@ -1,0 +1,8 @@
+preview = true
+
+[lint.per-file-ignores]
+"tests/**" = [
+  "assert",
+  "implicit-namespace-package",
+  "undocumented-public-function",
+]
