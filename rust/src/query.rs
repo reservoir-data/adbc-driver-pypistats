@@ -342,7 +342,10 @@ mod tests {
             "SELECT * FROM system WHERE package = 'a' LIMIT 1",
             "SELECT * FROM system ORDER BY date",
         ] {
-            assert!(matches!(parse_query(q), Err(QueryError::Unsupported(_))), "{q}");
+            assert!(
+                matches!(parse_query(q), Err(QueryError::Unsupported(_))),
+                "{q}"
+            );
         }
         for q in [
             "SELECT * FROM system WHERE package = ",
