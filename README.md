@@ -52,10 +52,10 @@ arrays. See [`profiles/pypistats.toml`](profiles/pypistats.toml).
 
 ## Build & use
 
-Requires [pixi](https://pixi.sh) and Rust. Run from `rust/`:
+Requires [pixi](https://pixi.sh) and Rust:
 
 ```sh
-pixi run make                  # rust/build/libadbc_driver_pypistats.{dylib,so,dll}
+pixi run make                  # build/libadbc_driver_pypistats.{dylib,so,dll}
 pixi run adbc-make check       # verify exported symbols and runtime dependencies
 pixi run test                  # Rust tests against a fake server
 ```
@@ -73,7 +73,7 @@ from adbc_driver_manager import dbapi
 # with ADBC_PROFILE_PATH=./profiles
 with (
     dbapi.connect(
-        driver="rust/build/libadbc_driver_pypistats.dylib",
+        driver="build/libadbc_driver_pypistats.dylib",
         uri="profile://pypistats",
     ) as conn,
     conn.cursor() as cur,
@@ -83,7 +83,7 @@ with (
 ```
 
 The C ABI entry point (`AdbcDriverPypistatsInit`) is exported by
-`adbc_ffi::export_driver!` in [`rust/src/lib.rs`](rust/src/lib.rs).
+`adbc_ffi::export_driver!` in [`src/lib.rs`](src/lib.rs).
 
 ## Use in DuckDB
 
