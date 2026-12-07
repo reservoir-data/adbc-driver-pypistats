@@ -52,12 +52,12 @@ arrays. See [`profiles/pypistats.toml`](profiles/pypistats.toml).
 
 ## Build & use
 
-Requires [pixi](https://pixi.sh) and Go. Run from `go/`:
+Requires [pixi](https://pixi.sh) and Rust. Run from `rust/`:
 
 ```sh
-pixi run make                  # go/build/libadbc_driver_pypistats.{dylib,so,dll}
+pixi run make                  # rust/build/libadbc_driver_pypistats.{dylib,so,dll}
 pixi run adbc-make check       # verify exported symbols and runtime dependencies
-pixi run test                  # Go tests against a fake server
+pixi run test                  # Rust tests against a fake server
 ```
 
 Smoke test against the real API, via the Python driver manager + profile
@@ -73,7 +73,7 @@ from adbc_driver_manager import dbapi
 # with ADBC_PROFILE_PATH=./profiles
 with (
     dbapi.connect(
-        driver="go/build/libadbc_driver_pypistats.dylib",
+        driver="rust/build/libadbc_driver_pypistats.dylib",
         uri="profile://pypistats",
     ) as conn,
     conn.cursor() as cur,
@@ -82,9 +82,8 @@ with (
     print(cur.fetch_arrow_table())
 ```
 
-`go/pkg/` holds the cgo C-ABI export layer. It was copied from the
-adbc-drivers MySQL driver (which generates it from `_tmpl/driver.go.tmpl`) and
-renamed with the `PyPIStats` prefix.
+The C ABI entry point (`AdbcDriverPypistatsInit`) is exported by
+`adbc_ffi::export_driver!` in [`rust/src/lib.rs`](rust/src/lib.rs).
 
 ## Use in DuckDB
 

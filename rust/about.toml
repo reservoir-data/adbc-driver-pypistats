@@ -20,3 +20,6 @@ accepted = [
   "MIT",
   "Unicode-3.0",
 ]
+
+# Skip this crate itself (publish = false), or license.tpl is picked up as its license text.
+private = { ignore = true }

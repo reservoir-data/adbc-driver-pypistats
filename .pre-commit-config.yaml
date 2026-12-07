@@ -29,7 +29,6 @@ repos:
   - id: codespell
     exclude: >
         (?x)^(
-            .*go\.sum|
             .*Cargo\.lock|
             LICENSE\.txt
         )$

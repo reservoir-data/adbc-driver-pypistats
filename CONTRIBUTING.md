@@ -28,28 +28,28 @@ instead of the public issue tracker.
 
 ## Development Environment
 
-You will need [Go](https://go.dev/) and [pixi](https://pixi.sh/). The driver
-lives in the `go/` subdirectory.
+You will need [Rust](https://rustup.rs/) and [pixi](https://pixi.sh/). The
+driver lives in the `rust/` subdirectory.
 
 ## Build and Test
 
-For basic development, the driver can be built and tested like any Go project.
-From the `go/` subdirectory:
+For basic development, the driver can be built and tested like any Cargo
+project. From the `rust/` subdirectory:
 
 ```shell
-go build ./...
-go test -tags assert -v ./...
+cargo build
+cargo test
 ```
 
 This will not produce a shared library, however; that requires the full build
-script. From `go/`:
+script. From `rust/`:
 
 ```shell
 pixi run make
 pixi run adbc-make check
 ```
 
-The first command writes `go/build/libadbc_driver_pypistats.{dylib,so,dll}`.
+The first command writes `rust/build/libadbc_driver_pypistats.{dylib,so,dll}`.
 The second verifies the exported symbols and runtime dependencies of that
 library.
 
@@ -64,19 +64,19 @@ uv run python/smoke.py
 
 - Ensure the Apache license header is at the top of all files.
 - Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
-  for commit and pull request titles. The component should be `go` if it
-  affects the Go driver, or it can be omitted for general maintenance.
+  for commit and pull request titles. The component should be `rust` if it
+  affects the Rust driver, or it can be omitted for general maintenance.
   Example titles:
 
-  - `feat(go): support a new table`
+  - `feat(rust): support a new table`
   - `chore: update action versions`
-  - `fix!(go): rename an option`
+  - `fix!(rust): rename an option`
 
   Flag breaking changes with a `!`.
 - Run the static checks with [pre-commit](https://pre-commit.com/) or
   [prek](https://prek.j178.dev/): `pre-commit run --all-files`. Make sure
   all your changes are staged or committed (unstaged changes are ignored).
-- Generated files (`go/pixi.toml`, `.golangci.toml` and everything under
+- Generated files (`rust/pixi.toml`, `.github/zizmor.yaml` and everything under
   `.github/workflows/` except `generate.toml`) are written by
   `adbc-gen-workflow`. Edit `.github/workflows/generate.toml` and regenerate
   instead of editing them by hand:
