@@ -2,6 +2,7 @@
 
 driver = "pypistats"
 private = false
+repository = "https://github.com/reservoir-data/adbc-driver-pypistats"
 license-header = """
 Copyright (c) 2026 Edgar Ramírez-Mondragón
 
