@@ -4,7 +4,7 @@
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#     http://www.apache.org/licenses/LICENSE-2.0
+#         http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -12,30 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-version = "2"
+name = "PyPIStats ADBC Driver"
+description = "A read-only ADBC driver that exposes pypistats.org download statistics as Arrow tables"
+publisher = "Edgar Ramírez-Mondragón"
+license = "Apache-2.0"
 
-[formatters]
-enable = [
-  "gofmt",
-]
-
-[issues]
-max-issues-per-linter = 0
-max-same-issues = 0
-uniq-by-line = false
-
-[linters]
-enable = [
-  "errcheck",
-  "govet",
-  "ineffassign",
-  "intrange",
-  "mirror",
-  "nolintlint",
-  "staticcheck",
-  "unused",
-]
-
-[linters.settings.govet]
-# appears to be broken in go 1.27
-disable = ["inline"]
+[ADBC]
+version = "v1.1.0"

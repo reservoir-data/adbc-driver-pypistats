@@ -12,10 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name = "PyPIStats ADBC Driver"
-description = "A read-only ADBC driver that exposes pypistats.org download statistics as Arrow tables"
-publisher = "Edgar Ramírez-Mondragón"
-license = "Apache-2.0"
+accepted = [
+  "Apache-2.0",
+  "BSD-3-Clause",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+]
 
-[ADBC]
-version = "v0.1.0"
+# Skip this crate itself (publish = false), or license.tpl is picked up as its license text.
+private = { ignore = true }

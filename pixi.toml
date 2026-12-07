@@ -24,7 +24,7 @@ version = "0.1.0"
 
 [tasks]
 make = "adbc-make run build VERBOSE=true"
-test = "go test -tags assert -v ./..."
+test = "cargo test"
 release = "adbc-release"
 validate = "pytest -vvs --junit-xml=validation-report.xml -rfEsxX validation/tests/"
 gendocs = "python -m validation.tests.generate_documentation"

@@ -4,7 +4,7 @@
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#         http:#www.apache.org/licenses/LICENSE-2.0
+#         http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -30,7 +30,7 @@ from adbc_driver_manager import dbapi
 
 root = Path(__file__).resolve().parent.parent
 suffix = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
-driver_path = sys.argv[1] if len(sys.argv) > 1 else str(root / "go" / "build" / f"libadbc_driver_pypistats.{suffix}")
+driver_path = sys.argv[1] if len(sys.argv) > 1 else str(root / "build" / f"libadbc_driver_pypistats.{suffix}")
 os.environ.setdefault("ADBC_PROFILE_PATH", str(root / "profiles"))
 os.environ["PYPISTATS_PACKAGES"] = "requests,numpy,nanoarrow"
 

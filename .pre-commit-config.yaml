@@ -29,19 +29,9 @@ repos:
   - id: codespell
     exclude: >
         (?x)^(
-            .*go\.sum|
+            .*Cargo\.lock|
             LICENSE\.txt
         )$
-
-- repo: https://github.com/golangci/golangci-lint
-  rev: v2.15.0
-  hooks:
-  - id: golangci-lint
-    name: lint
-    # Match go.mod; prek would otherwise install an older Go with GOTOOLCHAIN=local.
-    language_version: 1.27.4
-    entry: bash -c 'cd go && golangci-lint run --fix --timeout 5m'
-    types_or: [go, go-mod]
 
 - repo: https://github.com/pre-commit/pre-commit-hooks
   rev: v6.0.0
@@ -59,9 +49,15 @@ repos:
 
 - repo: local
   hooks:
-  - id: gofix
-    name: go fix
+  - id: cargo-fmt
+    name: cargo fmt
     language: system
-    types: [go]
-    entry: bash -c 'cd go && go fix ./...'
+    types: [rust]
+    entry: cargo fmt --all
+    pass_filenames: false
+  - id: cargo-clippy
+    name: cargo clippy
+    language: system
+    types: [rust]
+    entry: cargo clippy --locked --all-targets -- -D warnings
     pass_filenames: false

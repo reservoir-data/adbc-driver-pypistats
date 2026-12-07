@@ -1,11 +1,3 @@
-{{/*
-  License template for binary artifacts.
-
-  To use:
-
-  go install github.com/google/go-licenses/v2@latest
-  go-licenses report ./... --template ./license.tpl > ./LICENSE.txt
-*/}}
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -216,13 +208,15 @@ Copyright: 2022 The Apache Software Foundation.
 Home page: https://arrow.apache.org/
 License: http://www.apache.org/licenses/LICENSE-2.0
 
-{{ range .}}
---------------------------------------------------------------------------------
+==============================================================================
+Third Party Licenses
+==============================================================================
+{{#each licenses}}
+{{{name}}}
+{{#each used_by}}
+- {{crate.name}} {{crate.version}} {{#if crate.repository}}{{crate.repository}}{{else}}https://crates.io/crates/{{crate.name}}{{/if}}
+{{/each}}
 
-3rdparty dependency {{ .Name }}
-is statically linked in certain binary distributions, like the Python wheels.
-{{ .Name }} is under the {{ .LicenseName }} license.
-{{ if ne .LicenseName "Apache-2.0" -}}
-{{.LicenseText}}
-{{- end }}
-{{- end }}
+{{{text}}}
+------------------------------------------------------------------------------
+{{/each}}
