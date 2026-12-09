@@ -27,8 +27,8 @@ use adbc_driver_pypistats::{
     OPTION_REQUEST_TIMEOUT,
 };
 use arrow_array::cast::AsArray;
-use arrow_array::types::{Date32Type, UInt32Type};
-use arrow_array::{Array, RecordBatch, RecordBatchReader};
+use arrow_array::types::{Date32Type, Int8Type, UInt32Type};
+use arrow_array::{Array, ArrayAccessor, RecordBatch, RecordBatchReader, StringArray};
 use arrow_schema::{ArrowError, DataType, Field, Schema};
 
 const PYTHON_MINOR_BODY: &str = r#"{"data": [
@@ -165,8 +165,10 @@ fn collect(rdr: Reader) -> Vec<Row> {
     let mut out = Vec::new();
     for batch in rdr {
         let batch = batch.unwrap();
-        let pkg = batch.column(0).as_string::<i32>();
-        let cat = batch.column(1).as_string::<i32>();
+        let pkg = batch.column(0).as_dictionary::<Int8Type>();
+        let pkg = pkg.downcast_dict::<StringArray>().expect("utf8 dictionary");
+        let cat = batch.column(1).as_dictionary::<Int8Type>();
+        let cat = cat.downcast_dict::<StringArray>().expect("utf8 dictionary");
         let date = batch.column(2).as_primitive::<Date32Type>();
         let dl = batch.column(3).as_primitive::<UInt32Type>();
         for i in 0..batch.num_rows() {
@@ -195,8 +197,16 @@ fn status<T>(res: Result<T, AdbcError>) -> Status {
 
 fn category_schema() -> Schema {
     Schema::new(vec![
-        Field::new("package", DataType::Utf8, false),
-        Field::new("category", DataType::Utf8, false),
+        Field::new(
+            "package",
+            DataType::Dictionary(Box::new(DataType::Int8), Box::new(DataType::Utf8)),
+            false,
+        ),
+        Field::new(
+            "category",
+            DataType::Dictionary(Box::new(DataType::Int8), Box::new(DataType::Utf8)),
+            false,
+        ),
         Field::new("date", DataType::Date32, false),
         Field::new("downloads", DataType::UInt32, false),
     ])
@@ -331,7 +341,8 @@ fn column_projection() {
         let batch = batch.unwrap();
         assert_eq!(batch.num_columns(), 2);
         let dl = batch.column(0).as_primitive::<UInt32Type>();
-        let pkg = batch.column(1).as_string::<i32>();
+        let pkg = batch.column(1).as_dictionary::<Int8Type>();
+        let pkg = pkg.downcast_dict::<StringArray>().expect("utf8 dictionary");
         for i in 0..batch.num_rows() {
             assert_eq!(pkg.value(i), "requests");
             assert!(dl.value(i) > 0);
