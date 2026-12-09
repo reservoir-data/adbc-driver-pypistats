@@ -28,10 +28,10 @@ option is used as the default scope; a predicate always overrides it.
 Both share one schema:
 
 ```
-package:   string  not null
-category:  string  not null  # minor version or OS; "null" when pypistats reports it unknown
-date:      date32  not null
-downloads: uint32  not null
+package:   dictionary<int8, string>  not null
+category:  dictionary<int8, string>  not null  # minor version or OS; "null" when pypistats reports it unknown
+date:      date32                    not null
+downloads: uint32                    not null
 ```
 
 The driver fetches packages concurrently and emits one record batch per

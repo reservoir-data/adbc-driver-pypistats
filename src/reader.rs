@@ -16,7 +16,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 
-use arrow_array::builder::{Date32Builder, StringBuilder, UInt32Builder};
+use arrow_array::builder::{Date32Builder, StringDictionaryBuilder, UInt32Builder};
+use arrow_array::types::Int8Type;
 use arrow_array::{ArrayRef, RecordBatch, RecordBatchReader};
 use arrow_schema::{ArrowError, SchemaRef};
 use driverbase::error::ErrorHelper as _;
@@ -130,18 +131,25 @@ fn fetch_error(err: FetchError, pkg: &str, table: &Table) -> Error {
 }
 
 fn build_batch(pkg: &str, rows: &[ApiRow]) -> Result<RecordBatch, String> {
-    let mut pkg_b = StringBuilder::with_capacity(rows.len(), rows.len() * pkg.len()); // repeated string, so the item and full data capacity are known beforehand
-    let mut cat_b = StringBuilder::new();
+    // A single repeated package per batch.
+    let mut pkg_b = StringDictionaryBuilder::<Int8Type>::with_capacity(rows.len(), 1, pkg.len());
+    // A handful of distinct categories per endpoint; Int8 keys overflow past 128 distinct values.
+    let mut cat_b = StringDictionaryBuilder::<Int8Type>::with_capacity(rows.len(), 15, 64);
     let mut date_b = Date32Builder::with_capacity(rows.len());
     let mut dl_b = UInt32Builder::with_capacity(rows.len());
+
+    pkg_b
+        .append_n(pkg, rows.len())
+        .expect("single value cannot overflow");
     for row in rows {
         let days =
             parse_date(&row.date).ok_or_else(|| format!("could not parse date {:?}", row.date))?;
-        pkg_b.append_value(pkg);
         // category is part of the primary key, so it must not be null.
         // pypistats reports unknown categories as the string "null"; a JSON
         // null is normalized to the same value.
-        cat_b.append_value(row.category.as_deref().unwrap_or("null"));
+        cat_b
+            .append(row.category.as_deref().unwrap_or("null"))
+            .map_err(|e| e.to_string())?;
         date_b.append_value(days);
         dl_b.append_value(row.downloads);
     }
@@ -231,7 +239,11 @@ impl Drop for DownloadsReader {
 
 #[cfg(test)]
 mod tests {
-    use super::parse_date;
+    use super::{build_batch, parse_date};
+    use crate::client::ApiRow;
+    use arrow_array::Array;
+    use arrow_array::cast::AsArray;
+    use arrow_array::types::Int8Type;
 
     #[test]
     fn dates() {
@@ -241,5 +253,26 @@ mod tests {
         assert_eq!(parse_date("2023-02-29"), None);
         assert_eq!(parse_date("2024-1-01"), None);
         assert_eq!(parse_date("1900-02-29"), None);
+    }
+
+    #[test]
+    fn category_overflow_after_128() {
+        let get_rows = |n: usize| {
+            (0..n)
+                .map(|i| ApiRow {
+                    category: Some(format!("category-{i}")),
+                    date: "2026-01-01".to_owned(),
+                    downloads: 1,
+                })
+                .collect::<Vec<_>>()
+        };
+
+        // Up to 128 categories is fine.
+        let batch = build_batch("foo", &get_rows(128)).unwrap();
+        let cat = batch.column(1).as_dictionary::<Int8Type>();
+        assert_eq!(cat.values().len(), 128);
+
+        // Int8 dictionary keys hold 128 distinct values; the 129th overflows.
+        assert!(build_batch("foo", &get_rows(129)).is_err());
     }
 }

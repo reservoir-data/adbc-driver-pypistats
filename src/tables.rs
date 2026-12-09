@@ -64,12 +64,12 @@ pub static COLUMNS: [Column; 4] = [
     Column {
         name: "package",
         xdbc_type: xdbc::SQL_VARCHAR,
-        type_name: "utf8",
+        type_name: "dictionary<values=string, indices=int8>",
     },
     Column {
         name: "category",
         xdbc_type: xdbc::SQL_VARCHAR,
-        type_name: "utf8",
+        type_name: "dictionary<values=string, indices=int8>",
     },
     Column {
         name: "date",
@@ -86,8 +86,16 @@ pub static COLUMNS: [Column; 4] = [
 /// Schema shared by every "category"-style endpoint.
 pub static CATEGORY_SCHEMA: LazyLock<SchemaRef> = LazyLock::new(|| {
     Arc::new(Schema::new(vec![
-        Field::new("package", DataType::Utf8, false),
-        Field::new("category", DataType::Utf8, false),
+        Field::new(
+            "package",
+            DataType::Dictionary(Box::new(DataType::Int8), Box::new(DataType::Utf8)),
+            false,
+        ),
+        Field::new(
+            "category",
+            DataType::Dictionary(Box::new(DataType::Int8), Box::new(DataType::Utf8)),
+            false,
+        ),
         Field::new("date", DataType::Date32, false),
         Field::new("downloads", DataType::UInt32, false),
     ]))
