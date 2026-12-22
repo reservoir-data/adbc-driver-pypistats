@@ -212,17 +212,11 @@ impl Parser {
         } else {
             return unsupported("only = and IN are supported on package");
         }
-        // Preserve order, drop blanks and duplicates so each package is fetched once.
-        let mut out: Vec<String> = Vec::new();
-        for s in pkgs.iter().map(|s| s.trim()).filter(|s| !s.is_empty()) {
-            if !out.iter().any(|o| o == s) {
-                out.push(s.to_owned());
-            }
-        }
-        if out.is_empty() {
+        // Names are returned as written; the statement normalizes and deduplicates them.
+        if pkgs.iter().all(|s| s.trim().is_empty()) {
             return syntax("package predicate has no package names");
         }
-        Ok(out)
+        Ok(pkgs)
     }
 }
 
@@ -317,7 +311,7 @@ mod tests {
         let q = parse_query("SELECT * FROM system WHERE package = 'requests'").unwrap();
         assert_eq!(q.packages, strs(&["requests"]));
         let q = parse_query("SELECT * FROM system WHERE package IN ('a', ' b ', 'a', '')").unwrap();
-        assert_eq!(q.packages, strs(&["a", "b"]));
+        assert_eq!(q.packages, strs(&["a", " b ", "a", ""]));
         let q = parse_query("SELECT * FROM system WHERE package = 'it''s'").unwrap();
         assert_eq!(q.packages, strs(&["it's"]));
     }

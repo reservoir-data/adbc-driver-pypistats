@@ -21,10 +21,11 @@ use arrow_schema::Schema;
 use driverbase::error::ErrorHelper as _;
 
 use crate::client::Client;
-use crate::database::{Config, OPTION_PACKAGES, parse_packages};
+use crate::database::{Config, OPTION_PACKAGES};
 use crate::query::{self, QueryError};
 use crate::reader::DownloadsReader;
 use crate::tables::{self, CATEGORY_SCHEMA, Table};
+use crate::util::{clean_package_names, parse_packages};
 use crate::{ErrorHelper, Result};
 
 /// Treats the "SQL query" as a table name, optionally written as
@@ -102,7 +103,7 @@ impl Statement {
                     .collect::<std::result::Result<Vec<_>, _>>()
             })
             .transpose()?;
-        let packages = q.packages.unwrap_or_else(|| self.cfg.packages.clone());
+        let packages = clean_package_names(q.packages.as_deref().unwrap_or(&self.cfg.packages));
         Ok(Resolved {
             table,
             packages,

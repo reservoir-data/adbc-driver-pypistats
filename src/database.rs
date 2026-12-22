@@ -20,6 +20,7 @@ use driverbase::error::ErrorHelper as _;
 
 use crate::client::DEFAULT_BASE_URL;
 use crate::connection::Connection;
+use crate::util::parse_packages;
 use crate::{ErrorHelper, Result};
 
 /// Comma-separated list of PyPI package names. Settable on the database
@@ -69,14 +70,6 @@ impl Config {
             .map_or(2, |n| n.get())
             .clamp(2, 8)
     }
-}
-
-pub fn parse_packages(v: &str) -> Vec<String> {
-    v.split(',')
-        .map(str::trim)
-        .filter(|p| !p.is_empty())
-        .map(str::to_owned)
-        .collect()
 }
 
 fn invalid(key: &str, msg: impl std::fmt::Display) -> adbc_core::error::Error {

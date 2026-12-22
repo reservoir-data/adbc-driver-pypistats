@@ -22,6 +22,7 @@ mod query;
 mod reader;
 mod statement;
 mod tables;
+mod util;
 
 pub use database::{
     Driver, OPTION_BASE_URL, OPTION_MAX_CONCURRENCY, OPTION_MAX_RETRIES, OPTION_PACKAGES,

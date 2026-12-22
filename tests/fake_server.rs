@@ -288,7 +288,7 @@ fn where_package_in() {
     // option; duplicates are fetched once and order is preserved.
     let rdr = query(
         &mut conn,
-        r#"select * from pypistats.api."system" where PACKAGE in ('urllib3', 'requests', 'urllib3');"#,
+        r#"select * from pypistats.api."system" where PACKAGE in ('urllib3', 'Requests', 'requests', 'urllib3');"#,
         &[(OPTION_PACKAGES, "ignored")],
     )
     .unwrap();

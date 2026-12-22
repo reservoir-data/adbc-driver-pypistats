@@ -48,7 +48,8 @@ package, in the order the packages are listed.
 | `pypistats.base_url`         | `https://pypistats.org/api`  | database            |
 
 `packages` is a comma-separated string, because profile values can't be TOML
-arrays. See [`profiles/pypistats.toml`](profiles/pypistats.toml).
+arrays. See [`profiles/pypistats.toml`](profiles/pypistats.toml). The package names are normalized
+and deduplicated, so `requests,numpy,Requests` only fetches `requests` and `numpy`, in that order.
 
 ## Build & use
 
