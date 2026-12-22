@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "adbc_driver_pypistats"
-version = "0.0.1"
+version = "0.1.0-alpha.1"
 dependencies = [
  "adbc_core",
  "adbc_ffi",

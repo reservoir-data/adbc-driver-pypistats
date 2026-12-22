@@ -19,6 +19,8 @@ limitations under the License."""
 
 [lang.rust]
 subdir = "."
+# Only ship the most common platforms for now.
+exclude-platforms = ["windows_arm64"]
 
 [lang.rust.validation]
 # TODO: remove once the validation suite is set up.
