@@ -1,8 +1,34 @@
 # ADBC driver for pypistats.org
 
-A read-only [ADBC](https://arrow.apache.org/adbc/) driver, written in Go on
-[driverbase-go](https://github.com/adbc-drivers/driverbase-go), that exposes the
+A read-only [ADBC](https://arrow.apache.org/adbc/) driver, written in Rust on
+[driverbase-rs](https://github.com/adbc-drivers/driverbase-rs), that exposes the
 [pypistats.org API](https://pypistats.org/api/) as Arrow record streams.
+
+## Install
+
+> [!WARNING]
+> The driver is in alpha: tables, options and the schema may change between releases.
+
+Download the package for your platform from the
+[releases page](https://github.com/reservoir-data/adbc-driver-pypistats/releases)
+and install it with [dbc](https://docs.columnar.tech/dbc/):
+
+```sh
+dbc install --no-verify pypistats_macos_arm64_v0.1.0-alpha.1.tar.gz
+```
+
+Packages are built for Linux (amd64, arm64), macOS (arm64) and Windows (amd64).
+Once installed, ADBC driver managers find the driver by name:
+
+```python
+from adbc_driver_manager import dbapi
+
+with dbapi.connect(driver="pypistats") as conn, conn.cursor() as cur:
+    cur.execute("SELECT * FROM system WHERE package = 'urllib3'")
+    print(cur.fetch_arrow_table())
+```
+
+On other platforms, build it from source (see below).
 
 ## Tables
 
@@ -51,7 +77,7 @@ package, in the order the packages are listed.
 arrays. See [`profiles/pypistats.toml`](profiles/pypistats.toml). The package names are normalized
 and deduplicated, so `requests,numpy,Requests` only fetches `requests` and `numpy`, in that order.
 
-## Build & use
+## Build from source
 
 Requires [pixi](https://pixi.sh) and Rust:
 
