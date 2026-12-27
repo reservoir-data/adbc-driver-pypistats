@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+
+  "extends": [
+    // https://docs.renovatebot.com/config-presets/#grouporganization-level-presets
+    // https://github.com/reservoir-data/.github/blob/main/.github/renovate.json5
+    "reservoir-data/.github//.github/renovate.json5"
+  ],
+
+  // https://docs.renovatebot.com/configuration-options/#packagerules
+  "packageRules": [
+    {
+      // These crates exchange Arrow types, so they have to be updated together.
+      // Match on depName because the packageName of driverbase is its git URL.
+      "matchManagers": ["cargo"],
+      "matchDepNames": ["adbc_core", "adbc_ffi", "arrow-array", "arrow-schema", "driverbase"],
+      "semanticCommitScope": "rust",
+      "groupName": "Arrow and ADBC crates",
+    },
+  ],
+}
