@@ -97,7 +97,7 @@ jobs:
 
       - uses: prefix-dev/setup-pixi@v0.11.4
         with:
-          pixi-version: v0.86.0
+          pixi-version: v0.87.0
           run-install: false
 
 
@@ -211,7 +211,7 @@ jobs:
 
       - uses: prefix-dev/setup-pixi@v0.11.4
         with:
-          pixi-version: v0.86.0
+          pixi-version: v0.87.0
           run-install: false
 
       - name: Install dev tools
@@ -285,7 +285,7 @@ jobs:
 
       - uses: prefix-dev/setup-pixi@v0.11.4
         with:
-          pixi-version: v0.86.0
+          pixi-version: v0.87.0
           run-install: false
 
       - uses: actions/download-artifact@v8.0.2
@@ -351,7 +351,7 @@ jobs:
 
       - uses: prefix-dev/setup-pixi@v0.11.4
         with:
-          pixi-version: v0.86.0
+          pixi-version: v0.87.0
           run-install: false
       - uses: actions/download-artifact@v8.0.2
         with:
@@ -407,7 +407,7 @@ jobs:
 
       - uses: prefix-dev/setup-pixi@v0.11.4
         with:
-          pixi-version: v0.86.0
+          pixi-version: v0.87.0
           run-install: false
 
       - uses: actions/download-artifact@v8.0.2
