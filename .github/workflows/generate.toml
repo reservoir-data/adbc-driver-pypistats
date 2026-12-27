@@ -18,7 +18,6 @@ See the License for the specific language governing permissions and
 limitations under the License."""
 
 [lang.rust]
-subdir = "."
 # Only ship the most common platforms for now.
 exclude-platforms = ["windows_arm64"]
 

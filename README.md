@@ -79,16 +79,18 @@ and deduplicated, so `requests,numpy,Requests` only fetches `requests` and `nump
 
 ## Build from source
 
-Requires [pixi](https://pixi.sh) and Rust:
+Requires [pixi](https://pixi.sh) and Rust. The driver lives in [`rust/`](rust):
 
 ```sh
-pixi run make                  # build/libadbc_driver_pypistats.{dylib,so,dll}
+cd rust
+pixi run make                  # rust/build/libadbc_driver_pypistats.{dylib,so,dll}
 pixi run adbc-make check       # verify exported symbols and runtime dependencies
 pixi run test                  # Rust tests against a fake server
 ```
 
 Smoke test against the real API, via the Python driver manager + profile
-(uses the library from `pixi run make`; pass another path as the first argument):
+(run from the repository root; uses the library from `pixi run make`, or pass another
+path as the first argument):
 
 ```sh
 uv run python/smoke.py
@@ -100,7 +102,7 @@ from adbc_driver_manager import dbapi
 # with ADBC_PROFILE_PATH=./profiles
 with (
     dbapi.connect(
-        driver="build/libadbc_driver_pypistats.dylib",
+        driver="rust/build/libadbc_driver_pypistats.dylib",
         uri="profile://pypistats",
     ) as conn,
     conn.cursor() as cur,
@@ -110,7 +112,7 @@ with (
 ```
 
 The C ABI entry point (`AdbcDriverPypistatsInit`) is exported by
-`adbc_ffi::export_driver!` in [`src/lib.rs`](src/lib.rs).
+`adbc_ffi::export_driver!` in [`rust/src/lib.rs`](rust/src/lib.rs).
 
 ## Use in DuckDB
 
