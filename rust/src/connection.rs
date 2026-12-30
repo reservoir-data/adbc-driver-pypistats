@@ -27,9 +27,9 @@ use driverbase::get_objects::{
 
 use crate::client::Client;
 use crate::database::Config;
-use crate::pypistats::USER_AGENT;
+use crate::pypistats::{TABLES, USER_AGENT};
 use crate::statement::Statement;
-use crate::tables::{self, CATEGORY_SCHEMA, COLUMNS, TABLES, like};
+use crate::tables::{self, like, type_name, xdbc_type};
 use crate::{Error, ErrorHelper, Result};
 
 const CATALOG: &str = "pypistats";
@@ -122,15 +122,17 @@ impl adbc_core::Connection for Connection {
     ) -> Result<Schema> {
         let other =
             catalog.is_some_and(|c| c != CATALOG) || db_schema.is_some_and(|s| s != DB_SCHEMA);
-        if other || tables::lookup(table_name).is_none() {
-            return Err(ErrorHelper::not_found()
-                .message(format!(
-                    "could not get schema: table {table_name:?} not found (available: {:?})",
-                    tables::names()
-                ))
-                .to_adbc());
-        }
-        Ok(CATEGORY_SCHEMA.as_ref().clone())
+        let table = tables::lookup(&TABLES, table_name)
+            .filter(|_| !other)
+            .ok_or_else(|| {
+                ErrorHelper::not_found()
+                    .message(format!(
+                        "could not get schema: table {table_name:?} not found (available: {:?})",
+                        tables::names(&TABLES)
+                    ))
+                    .to_adbc()
+            })?;
+        Ok(table.schema.as_ref().clone())
     }
 
     fn get_table_types(&self) -> Result<Reader> {
@@ -269,29 +271,31 @@ impl GetObjectsImpl<ErrorHelper> for Metadata {
         types: Option<&[String]>,
         column_filter: Option<&str>,
     ) -> std::result::Result<Vec<TableAndColumnInfo>, Error> {
-        let columns: Vec<ColumnInfo> = COLUMNS
-            .iter()
-            .zip(CATEGORY_SCHEMA.fields())
-            .enumerate()
-            .filter(|(_, (c, _))| like(column_filter, c.name))
-            .map(|(i, (c, f))| ColumnInfo {
-                column_name: c.name.to_owned(),
-                ordinal_position: Some(i as i32 + 1),
-                xdbc_data_type: Some(c.xdbc_type),
-                xdbc_sql_data_type: Some(c.xdbc_type),
-                xdbc_type_name: Some(c.type_name.to_owned()),
-                xdbc_nullable: Some(f.is_nullable() as i16),
-                xdbc_is_nullable: Some(if f.is_nullable() { "YES" } else { "NO" }.to_owned()),
-                ..Default::default()
-            })
-            .collect();
         Ok(Self::tables(catalog, db_schema, filter, types)
             .map(|t| TableAndColumnInfo {
                 table: TableInfo {
                     table_name: t.name.to_owned(),
                     table_type: TABLE_TYPE.to_owned(),
                 },
-                columns: columns.clone(),
+                columns: t
+                    .schema
+                    .fields()
+                    .into_iter()
+                    .enumerate()
+                    .filter(|(_, f)| like(column_filter, f.name()))
+                    .map(|(i, f)| ColumnInfo {
+                        column_name: f.name().to_owned(),
+                        ordinal_position: Some(i as i32 + 1),
+                        xdbc_data_type: xdbc_type(f.data_type()),
+                        xdbc_sql_data_type: xdbc_type(f.data_type()),
+                        xdbc_type_name: type_name(f.data_type()),
+                        xdbc_nullable: Some(f.is_nullable() as i16),
+                        xdbc_is_nullable: Some(
+                            if f.is_nullable() { "YES" } else { "NO" }.to_owned(),
+                        ),
+                        ..Default::default()
+                    })
+                    .collect(),
             })
             .collect())
     }
@@ -302,7 +306,7 @@ impl GetObjectsImpl<ErrorHelper> for Metadata {
         _: &str,
         table: &str,
     ) -> std::result::Result<Vec<ConstraintInfo>, Error> {
-        let Some(t) = tables::lookup(table).filter(|t| !t.primary_key.is_empty()) else {
+        let Some(t) = tables::lookup(&TABLES, table).filter(|t| !t.primary_key.is_empty()) else {
             return Ok(Vec::new());
         };
         Ok(vec![ConstraintInfo {

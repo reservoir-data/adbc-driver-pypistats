@@ -22,9 +22,10 @@ use driverbase::error::ErrorHelper as _;
 
 use crate::client::Client;
 use crate::database::{Config, OPTION_PACKAGES};
+use crate::pypistats::TABLES;
 use crate::query::{self, QueryError};
 use crate::reader::DownloadsReader;
-use crate::tables::{self, CATEGORY_SCHEMA, Table};
+use crate::tables::{self, Table};
 use crate::util::{clean_package_names, parse_packages};
 use crate::{ErrorHelper, Result};
 
@@ -64,7 +65,7 @@ impl Statement {
             return Err(ErrorHelper::invalid_state()
                 .message(format!(
                     "could not execute: no query set, use one of {:?}",
-                    tables::names()
+                    tables::names(&TABLES)
                 ))
                 .to_adbc());
         }
@@ -76,11 +77,11 @@ impl Statement {
                 ErrorHelper::invalid_argument().message(format!("could not parse query: {m}"))
             }
         })?;
-        let table = tables::lookup(&q.table).ok_or_else(|| {
+        let table = tables::lookup(&TABLES, &q.table).ok_or_else(|| {
             ErrorHelper::not_found().message(format!(
                 "could not find table: {:?} is unknown, available tables: {:?}",
                 q.table,
-                tables::names()
+                tables::names(&TABLES)
             ))
         })?;
         let cols = q
@@ -89,7 +90,8 @@ impl Statement {
                 names
                     .iter()
                     .map(|name| {
-                        CATEGORY_SCHEMA
+                        table
+                            .schema
                             .fields()
                             .iter()
                             .position(|f| f.name().eq_ignore_ascii_case(name))
@@ -149,8 +151,8 @@ impl adbc_core::Statement for Statement {
     fn execute_schema(&mut self) -> Result<Schema> {
         let r = self.resolve()?;
         Ok(match r.cols {
-            Some(cols) => CATEGORY_SCHEMA.project(&cols)?,
-            None => CATEGORY_SCHEMA.as_ref().clone(),
+            Some(cols) => r.table.schema.project(&cols)?,
+            None => r.table.schema.as_ref().clone(),
         })
     }
 
