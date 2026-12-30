@@ -19,7 +19,6 @@ use std::time::{Duration, Instant};
 use serde::de::DeserializeOwned;
 use ureq::tls::{RootCerts, TlsConfig};
 
-const DEFAULT_USER_AGENT: &str = concat!("adbc-driver-api/", env!("CARGO_PKG_VERSION"));
 const MAX_ERROR_BODY_BYTES: u64 = 512;
 const BACKOFF: Duration = Duration::from_secs(1);
 
@@ -38,16 +37,11 @@ pub struct Client {
 }
 
 impl Client {
-    pub fn new(
-        base_url: &str,
-        timeout: Duration,
-        max_retries: u32,
-        user_agent: Option<&str>,
-    ) -> Self {
+    pub fn new(base_url: &str, timeout: Duration, max_retries: u32, user_agent: &str) -> Self {
         let agent = ureq::Agent::config_builder()
             .timeout_global(Some(timeout))
             .http_status_as_error(false)
-            .user_agent(user_agent.unwrap_or(DEFAULT_USER_AGENT))
+            .user_agent(user_agent)
             .tls_config(
                 TlsConfig::builder()
                     .root_certs(RootCerts::PlatformVerifier)

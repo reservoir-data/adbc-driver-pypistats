@@ -50,7 +50,7 @@ impl Connection {
             &cfg.base_url,
             cfg.timeout,
             cfg.max_retries,
-            Some(USER_AGENT),
+            USER_AGENT,
         ));
         Self {
             cfg,
