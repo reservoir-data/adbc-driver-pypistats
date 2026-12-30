@@ -27,7 +27,7 @@ use adbc_driver_pypistats::{
     OPTION_REQUEST_TIMEOUT,
 };
 use arrow_array::cast::AsArray;
-use arrow_array::types::{Date32Type, Int8Type, UInt32Type};
+use arrow_array::types::{Date32Type, Int8Type, Int16Type, Int32Type, UInt32Type};
 use arrow_array::{Array, ArrayAccessor, RecordBatch, RecordBatchReader, StringArray};
 use arrow_schema::{ArrowError, DataType, Field, Schema};
 
@@ -586,6 +586,37 @@ fn metadata() {
         }
         let table_names = tables.column(0).as_string::<i32>();
         names.extend((0..table_names.len()).map(|j| table_names.value(j).to_owned()));
+
+        let columns = tables.column(2).as_list::<i32>().values().as_struct();
+        let text = |name: &str, i: usize| {
+            let col = columns.column_by_name(name).unwrap().as_string::<i32>();
+            col.is_valid(i).then(|| col.value(i))
+        };
+        let int16 = |name: &str, i: usize| {
+            let col = columns.column_by_name(name).unwrap();
+            let col = col.as_primitive::<Int16Type>();
+            col.is_valid(i).then(|| col.value(i))
+        };
+        let positions = columns.column_by_name("ordinal_position").unwrap();
+        let positions = positions.as_primitive::<Int32Type>();
+        let dict = "dictionary<values=string, indices=int8>";
+        let want = [
+            ("package", 12, dict),
+            ("category", 12, dict),
+            ("date", 91, "date32"),
+            ("downloads", 4, "uint32"),
+        ];
+        assert_eq!(columns.len(), want.len());
+        for (i, (name, xdbc_type, type_name)) in want.into_iter().enumerate() {
+            assert_eq!(text("column_name", i), Some(name));
+            assert!(positions.is_valid(i), "{name}");
+            assert_eq!(positions.value(i), i as i32 + 1, "{name}");
+            assert_eq!(int16("xdbc_data_type", i), Some(xdbc_type), "{name}");
+            assert_eq!(int16("xdbc_sql_data_type", i), Some(xdbc_type), "{name}");
+            assert_eq!(text("xdbc_type_name", i), Some(type_name), "{name}");
+            assert_eq!(int16("xdbc_nullable", i), Some(0), "{name}");
+            assert_eq!(text("xdbc_is_nullable", i), Some("NO"), "{name}");
+        }
 
         let constraints = tables.column(3).as_list::<i32>().values().as_struct();
         assert_eq!(constraints.len(), 1);
