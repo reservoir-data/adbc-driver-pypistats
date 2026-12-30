@@ -68,7 +68,7 @@ impl Client {
         path: &str,
         cancel: &AtomicBool,
     ) -> Result<T, FetchError> {
-        let url = format!("{}{path}", self.base_url);
+        let url = format!("{}/{}", self.base_url, path.trim_start_matches('/'));
         let mut attempt = 0;
         loop {
             let delay = match self.attempt(&url) {
