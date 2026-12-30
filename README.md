@@ -14,7 +14,7 @@ Download the package for your platform from the
 and install it with [dbc](https://docs.columnar.tech/dbc/):
 
 ```sh
-dbc install --no-verify pypistats_macos_arm64_v0.1.0-alpha.2.tar.gz
+dbc install --no-verify pypistats_macos_arm64_v0.1.0-alpha.3.tar.gz
 ```
 
 Packages are built for Linux (amd64, arm64), macOS (arm64) and Windows (amd64).
