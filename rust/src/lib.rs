@@ -18,6 +18,7 @@
 mod client;
 mod connection;
 mod database;
+mod pypistats;
 mod query;
 mod reader;
 mod statement;

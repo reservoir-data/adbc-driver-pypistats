@@ -18,8 +18,8 @@ use adbc_core::Optionable;
 use adbc_core::options::{OptionConnection, OptionDatabase, OptionValue};
 use driverbase::error::ErrorHelper as _;
 
-use crate::client::DEFAULT_BASE_URL;
 use crate::connection::Connection;
+use crate::pypistats::BASE_URL;
 use crate::util::parse_packages;
 use crate::{ErrorHelper, Result};
 
@@ -51,7 +51,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             packages: Vec::new(),
-            base_url: DEFAULT_BASE_URL.to_owned(),
+            base_url: BASE_URL.to_owned(),
             max_concurrency: 0,
             max_retries: 3,
             timeout: Duration::from_secs(30),

@@ -16,25 +16,12 @@ use std::io::Read;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use serde::Deserialize;
+use serde::de::DeserializeOwned;
 use ureq::tls::{RootCerts, TlsConfig};
 
-pub const DEFAULT_BASE_URL: &str = "https://pypistats.org/api";
-const USER_AGENT: &str = concat!("adbc-driver-pypistats/", env!("CARGO_PKG_VERSION"));
+const DEFAULT_USER_AGENT: &str = concat!("adbc-driver-api/", env!("CARGO_PKG_VERSION"));
 const MAX_ERROR_BODY_BYTES: u64 = 512;
 const BACKOFF: Duration = Duration::from_secs(1);
-
-#[derive(Deserialize)]
-pub struct ApiRow {
-    pub category: Option<String>,
-    pub date: String,
-    pub downloads: u32,
-}
-
-#[derive(Deserialize)]
-pub struct ApiResponse {
-    pub data: Vec<ApiRow>,
-}
 
 #[derive(Debug)]
 pub enum FetchError {
@@ -51,11 +38,16 @@ pub struct Client {
 }
 
 impl Client {
-    pub fn new(base_url: &str, timeout: Duration, max_retries: u32) -> Self {
+    pub fn new(
+        base_url: &str,
+        timeout: Duration,
+        max_retries: u32,
+        user_agent: Option<&str>,
+    ) -> Self {
         let agent = ureq::Agent::config_builder()
             .timeout_global(Some(timeout))
             .http_status_as_error(false)
-            .user_agent(USER_AGENT)
+            .user_agent(user_agent.unwrap_or(DEFAULT_USER_AGENT))
             .tls_config(
                 TlsConfig::builder()
                     .root_certs(RootCerts::PlatformVerifier)
@@ -70,14 +62,13 @@ impl Client {
         }
     }
 
-    /// GETs /packages/<pkg>/<endpoint>, retrying on transport errors, 429 and 5xx.
-    pub fn fetch(
+    /// GETs /<path>, retrying on transport errors, 429 and 5xx.
+    pub fn fetch<T: DeserializeOwned>(
         &self,
-        pkg: &str,
-        endpoint: &str,
+        path: &str,
         cancel: &AtomicBool,
-    ) -> Result<ApiResponse, FetchError> {
-        let url = format!("{}/packages/{}/{endpoint}", self.base_url, path_escape(pkg));
+    ) -> Result<T, FetchError> {
+        let url = format!("{}{path}", self.base_url);
         let mut attempt = 0;
         loop {
             let delay = match self.attempt(&url) {
@@ -92,7 +83,7 @@ impl Client {
         }
     }
 
-    fn attempt(&self, url: &str) -> Attempt {
+    fn attempt<T: DeserializeOwned>(&self, url: &str) -> Attempt<T> {
         let mut res = match self
             .agent
             .get(url)
@@ -133,8 +124,8 @@ impl Client {
     }
 }
 
-enum Attempt {
-    Done(Result<ApiResponse, FetchError>),
+enum Attempt<T> {
+    Done(Result<T, FetchError>),
     Retry(FetchError, Option<Duration>),
 }
 
@@ -153,7 +144,7 @@ fn sleep_unless_cancelled(delay: Duration, cancel: &AtomicBool) -> Result<(), Fe
 }
 
 /// Percent-encodes everything outside RFC 3986's unreserved set.
-fn path_escape(s: &str) -> String {
+pub fn path_escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for b in s.bytes() {
         if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {

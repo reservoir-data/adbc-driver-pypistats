@@ -27,6 +27,7 @@ use driverbase::get_objects::{
 
 use crate::client::Client;
 use crate::database::Config;
+use crate::pypistats::USER_AGENT;
 use crate::statement::Statement;
 use crate::tables::{self, CATEGORY_SCHEMA, COLUMNS, TABLES, like};
 use crate::{Error, ErrorHelper, Result};
@@ -45,7 +46,12 @@ pub struct Connection {
 
 impl Connection {
     pub fn new(cfg: Config) -> Self {
-        let client = Arc::new(Client::new(&cfg.base_url, cfg.timeout, cfg.max_retries));
+        let client = Arc::new(Client::new(
+            &cfg.base_url,
+            cfg.timeout,
+            cfg.max_retries,
+            Some(USER_AGENT),
+        ));
         Self {
             cfg,
             client,

@@ -22,7 +22,8 @@ use arrow_array::{ArrayRef, RecordBatch, RecordBatchReader};
 use arrow_schema::{ArrowError, SchemaRef};
 use driverbase::error::ErrorHelper as _;
 
-use crate::client::{ApiRow, Client, FetchError};
+use crate::client::{Client, FetchError, path_escape};
+use crate::pypistats::{ApiResponse, ApiRow};
 use crate::tables::{CATEGORY_SCHEMA, Table};
 use crate::{Error, ErrorHelper};
 
@@ -100,8 +101,9 @@ fn fetch_batch(
     cols: Option<&[usize]>,
     cancel: &AtomicBool,
 ) -> Result<RecordBatch, Error> {
-    let resp = client
-        .fetch(pkg, table.endpoint, cancel)
+    let path = format!("/packages/{}/{}", path_escape(pkg), table.endpoint);
+    let resp: ApiResponse = client
+        .fetch(&path, cancel)
         .map_err(|e| fetch_error(e, pkg, table))?;
     let batch = build_batch(pkg, &resp.data).map_err(|e| {
         ErrorHelper::invalid_data()
@@ -240,7 +242,7 @@ impl Drop for DownloadsReader {
 #[cfg(test)]
 mod tests {
     use super::{build_batch, parse_date};
-    use crate::client::ApiRow;
+    use crate::pypistats::ApiRow;
     use arrow_array::Array;
     use arrow_array::cast::AsArray;
     use arrow_array::types::Int8Type;
